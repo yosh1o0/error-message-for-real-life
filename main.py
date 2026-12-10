@@ -1,26 +1,32 @@
-"""One-line entry: the error message real life should actually show.
+"""Real-life error message entry.
 
-The joke: a deadpan, realistic error code (418-SNOOZE) attached to
-the most everyday failure there is — snoozing through five alarms
-and then doing the maths. One sentence, 20 words. Gate check: the
-line is 128 characters, inside the kit's 1-to-180 character gate
-(and its 25-word brief), written plus one trailing newline to
-ENTRY_OUTPUT_DIR/entry.txt (default /output/entry.txt). No input,
-no network, deterministic."""
+The program materialises one joke error message as a text file in
+the output directory chosen through the environment.
+"""
 
-from os import environ
-from pathlib import Path
+import os
 
-LINE = 'ERROR 418-SNOOZE: You set five alarms for 6:00 a.m. and negotiated with all of them; departure is now mathematically impossible.'
+MESSAGE_PARTS = [
+    "ERROR 418-SNOOZE: You set five alarms for 6:00 a.m. and negotiated",
+    "with all of them; departure is now mathematically impossible.",
+]
+
+OUTPUT_NAME = "entry.txt"
 
 
-def write_entry() -> Path:
-    """Write LINE plus exactly one trailing newline; return the path."""
-    out_dir = Path(environ.get("ENTRY_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(LINE + "\n", encoding="utf-8")
-    return target
+def compose_message() -> str:
+    """Join the fragments into the single finished line."""
+    return " ".join(MESSAGE_PARTS)
+
+
+def write_entry() -> None:
+    out_dir = os.environ.get("ENTRY_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, OUTPUT_NAME)
+    with open(target, "w", encoding="utf-8") as handle:
+        # One line, terminated by a single newline.
+        handle.write(compose_message())
+        handle.write("\n")
 
 
 if __name__ == "__main__":
